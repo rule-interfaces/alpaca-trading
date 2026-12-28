@@ -1,0 +1,821 @@
+{
+  "namespace": "Alpaca.Trading",
+  "module": "Alpaca Trading",
+  "outer": "Alpaca",
+  "operations": {
+    "PATCH /v2/account/configurations": "update",
+    "PATCH /v2/orders/{order_id}": "replace",
+    "PUT /v2/watchlists/{watchlist_id}": "update",
+    "POST /v2/watchlists/{watchlist_id}": "add",
+    "POST /v2/watchlists:by_name": "add",
+    "PUT /v2/watchlists:by_name": "update",
+    "GET /v2beta1/events/activities": "subscribe"
+  },
+  "steps": {
+    "/v1/locates/{locate_id}": "locate",
+    "/v2/orders/{order_id}": "order",
+    "/v2/assets/{symbol_or_asset_id}": "asset",
+    "/v2/positions/{symbol_or_asset_id}": "position",
+    "/v2/watchlists/{watchlist_id}": "watchlist",
+    "/v2/watchlists/{watchlist_id}/{symbol}": "watchlistSymbol",
+    "/v2/options/contracts/{symbol_or_id}": "contract",
+    "/v2/corporate_actions/announcements/{id}": "announcement",
+    "/v2/tokenization/requests/{tokenization_request_id}": "request",
+    "/v2/wallets/transfers/{transfer_id}": "transfer",
+    "/v2/wallets/whitelists/{whitelisted_address_id}": "whitelist",
+    "/v3/calendar/{market}": "market"
+  },
+  "types": {
+    "Assets": "Asset",
+    "TradingActivities": "TradingActivity",
+    "NonTradeActivities": "NonTradeActivity",
+    "ActivityV2DetailTRD": "ActivityTradeDetail",
+    "ActivityV2DetailNTA": "ActivityNonTradeDetail",
+    "ActivityEventV2": "ActivityEvent",
+    "ActivityEventV2Asset": "ActivityEventAsset",
+    "clock_resp": "ClockResponse",
+    "public_calendar_resp": "CalendarResponse",
+    "public_market": "MarketDetail"
+  },
+  "streams": {
+    "GET /v2beta1/events/activities": {
+      "kind": "events",
+      "part": "ActivityEventV2"
+    }
+  },
+  "corrections": {
+    "paths": {
+      "/v2/account/activities": {
+        "get": {
+          "responses": {
+            "200": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "items": {
+                      "anyOf": null,
+                      "oneOf": [
+                        {
+                          "$ref": "#/components/schemas/TradingActivities"
+                        },
+                        {
+                          "$ref": "#/components/schemas/NonTradeActivities"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "/v2/account/activities/{activity_type}": {
+        "get": {
+          "responses": {
+            "200": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "items": {
+                      "anyOf": null,
+                      "oneOf": [
+                        {
+                          "$ref": "#/components/schemas/TradingActivities"
+                        },
+                        {
+                          "$ref": "#/components/schemas/NonTradeActivities"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "parameters": [
+            {
+              "name": "activity_type",
+              "in": "path",
+              "required": true,
+              "schema": {
+                "$ref": "#/components/schemas/ActivityType"
+              }
+            },
+            {
+              "description": "Filter activities associated with a specific order. Useful for retrieving the fills that make up a completely filled order.",
+              "in": "query",
+              "name": "order_id",
+              "schema": {
+                "example": "fe060a1b-5b45-4eba-ba46-c3a3345d8255",
+                "format": "uuid",
+                "type": "string"
+              }
+            },
+            {
+              "description": "Filter activities by their creation date (created_at), not the activity's settlement date. For non-trade activities such as fees, the creation date is typically the day after the trade date (in UTC). Both formats YYYY-MM-DD and YYYY-MM-DDTHH:MM:SSZ are supported.",
+              "in": "query",
+              "name": "date",
+              "schema": {
+                "format": "date-time",
+                "type": "string"
+              }
+            },
+            {
+              "description": "Get activities created before this date. Both formats YYYY-MM-DD and YYYY-MM-DDTHH:MM:SSZ are supported.",
+              "in": "query",
+              "name": "until",
+              "schema": {
+                "format": "date-time",
+                "type": "string"
+              }
+            },
+            {
+              "description": "Get activities created after this date. Both formats YYYY-MM-DD and YYYY-MM-DDTHH:MM:SSZ are supported.",
+              "in": "query",
+              "name": "after",
+              "schema": {
+                "format": "date-time",
+                "type": "string"
+              }
+            },
+            {
+              "description": "The chronological order of response based on the activity datetime.",
+              "in": "query",
+              "name": "direction",
+              "schema": {
+                "default": "desc",
+                "enum": [
+                  "asc",
+                  "desc"
+                ],
+                "example": "desc",
+                "type": "string"
+              }
+            },
+            {
+              "description": "The maximum number of entries to return in the response.",
+              "in": "query",
+              "name": "page_size",
+              "schema": {
+                "default": 100,
+                "maximum": 100,
+                "minimum": 1,
+                "type": "integer"
+              }
+            },
+            {
+              "description": "Token used for pagination. Provide the ID of the last activity from the last page to retrieve the next set of results.",
+              "in": "query",
+              "name": "page_token",
+              "schema": {
+                "type": "string"
+              }
+            }
+          ]
+        }
+      },
+      "/v2beta1/events/activities": {
+        "get": {
+          "responses": {
+            "200": {
+              "content": {
+                "text/event-stream": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ActivityEventV2",
+                    "type": null,
+                    "items": null
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "/v2/wallets/transfers": {
+        "get": {
+          "responses": {
+            "200": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": null,
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/CryptoTransfer"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "/v2/wallets/whitelists": {
+        "get": {
+          "responses": {
+            "200": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": null,
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/WhitelistedAddress"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "/v2/wallets": {
+        "get": {
+          "responses": {
+            "200": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": null,
+                    "oneOf": [
+                      {
+                        "$ref": "#/components/schemas/CryptoWallet"
+                      },
+                      {
+                        "type": "array",
+                        "items": {
+                          "$ref": "#/components/schemas/CryptoWallet"
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "/v2/positions/{symbol_or_contract_id}/exercise": null,
+      "/v2/positions/{symbol_or_asset_id}/exercise": {
+        "post": {
+          "description": "This endpoint enables users to exercise a held option contract, converting it into the underlying asset based on the specified terms.\nAll available held shares of this option contract will be exercised.\nBy default, Alpaca will automatically exercise in-the-money (ITM) contracts at expiry.\nExercise requests will be processed immediately once received. Exercise requests submitted between market close and midnight will be rejected to avoid any confusion about when the exercise will settle.\nTo cancel an exercise request or to submit a Do-not-exercise (DNE) instruction, you can use the do-not-exercise endpoint or contact our support team.",
+          "operationId": "optionExercise",
+          "parameters": [
+            {
+              "description": "Option contract symbol or ID.",
+              "in": "path",
+              "name": "symbol_or_asset_id",
+              "required": true,
+              "schema": {
+                "format": "uuid",
+                "type": "string"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Successful Response\n\nExercise instruction successfully submitted."
+            },
+            "403": {
+              "content": {
+                "application/json": {
+                  "examples": {
+                    "No Available Position": {
+                      "value": {
+                        "code": 40310000,
+                        "message": "no available position for the specified contract"
+                      }
+                    },
+                    "Short Position": {
+                      "value": {
+                        "code": 40310001,
+                        "message": "cannot exercise short position"
+                      }
+                    }
+                  },
+                  "schema": {
+                    "$ref": "#/components/schemas/Error"
+                  }
+                }
+              },
+              "description": "Forbidden\n\nAvailable position quantity is not sufficient."
+            },
+            "422": {
+              "content": {
+                "application/json": {
+                  "examples": {
+                    "Invalid Symbol": {
+                      "value": {
+                        "code": 42210000,
+                        "message": "invalid symbol"
+                      }
+                    }
+                  },
+                  "schema": {
+                    "$ref": "#/components/schemas/Error"
+                  }
+                }
+              },
+              "description": "Invalid Parameters.\n\nOne or more parameters provided are invalid."
+            }
+          },
+          "summary": "Exercise an Options Position",
+          "tags": [
+            "Positions"
+          ]
+        }
+      },
+      "/v2/positions/{symbol_or_contract_id}/do-not-exercise": null,
+      "/v2/positions/{symbol_or_asset_id}/do-not-exercise": {
+        "post": {
+          "description": "This endpoint enables users to submit a do-not-exercise (DNE) instruction for a held option contract, preventing automatic exercise at expiry.\nBy default, Alpaca will automatically exercise in-the-money (ITM) contracts at expiry. This endpoint allows users to override that behavior.\nTo override this behavior and submit an exercise instruction, please contact our support team.",
+          "operationId": "optionDoNotExercise",
+          "parameters": [
+            {
+              "description": "Option contract symbol or ID.",
+              "in": "path",
+              "name": "symbol_or_asset_id",
+              "required": true,
+              "schema": {
+                "format": "uuid",
+                "type": "string"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Successful Response\n\nDo-not-exercise instruction successfully submitted."
+            },
+            "403": {
+              "content": {
+                "application/json": {
+                  "examples": {
+                    "No Available Position": {
+                      "value": {
+                        "code": 40310000,
+                        "message": "no available position for the specified contract"
+                      }
+                    },
+                    "Short Position": {
+                      "value": {
+                        "code": 40310001,
+                        "message": "cannot submit DNE for short position"
+                      }
+                    }
+                  },
+                  "schema": {
+                    "$ref": "#/components/schemas/Error"
+                  }
+                }
+              },
+              "description": "Forbidden\n\nAvailable position quantity is not sufficient or no position found."
+            },
+            "422": {
+              "content": {
+                "application/json": {
+                  "examples": {
+                    "Invalid Symbol": {
+                      "value": {
+                        "code": 42210000,
+                        "message": "invalid symbol"
+                      }
+                    }
+                  },
+                  "schema": {
+                    "$ref": "#/components/schemas/Error"
+                  }
+                }
+              },
+              "description": "Invalid Parameters.\n\nOne or more parameters provided are invalid."
+            }
+          },
+          "summary": "Do Not Exercise an Options Position",
+          "tags": [
+            "Positions"
+          ]
+        }
+      },
+      "/v1/locates": {
+        "get": {
+          "x-lists": true
+        }
+      },
+      "/v2/options/contracts": {
+        "get": {
+          "x-lists": true
+        }
+      },
+      "/v2/wallets/travel-rule/vasps": {
+        "get": {
+          "x-lists": true
+        }
+      }
+    },
+    "components": {
+      "schemas": {
+        "ActivityV2DetailNTA": {
+          "oneOf": null,
+          "type": "object",
+          "required": [
+            "system_date"
+          ],
+          "properties": {
+            "group_id": {
+              "description": "Optional group ID which can help grouping together related activities",
+              "format": "uuid",
+              "type": "string"
+            },
+            "system_date": {
+              "description": "The date when the activity was booked",
+              "format": "date",
+              "minLength": 1,
+              "type": "string"
+            },
+            "ca_id": {
+              "description": "The unique identifier for this corporate action",
+              "format": "uuid",
+              "type": "string"
+            },
+            "position_date": {
+              "description": "The position_date for this corporate action",
+              "format": "date",
+              "minLength": 1,
+              "type": "string"
+            },
+            "reorg_id": {
+              "description": "The reorg identifier, if present in the source corporate action definition",
+              "type": "string"
+            },
+            "cash_payout": {
+              "description": "Total cash amount paid",
+              "type": "string"
+            },
+            "cusip": {
+              "description": "The CUSIP of the security involved with the activity",
+              "type": "string"
+            },
+            "due_bill_off_date": {
+              "description": "When due bills stop applying for this event",
+              "format": "date",
+              "minLength": 1,
+              "type": "string"
+            },
+            "due_bill_on_date": {
+              "description": "When due bills begin to apply for this event",
+              "format": "date",
+              "minLength": 1,
+              "type": "string"
+            },
+            "entitled_qty": {
+              "description": "Quantity of shares entitled to receive cash in lieu",
+              "type": "string"
+            },
+            "ex_date": {
+              "description": "The ex_date for this corporate action",
+              "format": "date",
+              "minLength": 1,
+              "type": "string"
+            },
+            "foreign": {
+              "description": "Indicates if related to a non-US security. Serialized as the JSON strings `\"true\"` or `\"false\"`, not a JSON boolean.",
+              "enum": [
+                "true",
+                "false"
+              ],
+              "example": "false",
+              "type": "string"
+            },
+            "isin": {
+              "description": "The ISIN of the security involved with the activity",
+              "type": "string"
+            },
+            "payable_date": {
+              "description": "The payable_date for this corporate action",
+              "format": "date",
+              "minLength": 1,
+              "type": "string"
+            },
+            "rate": {
+              "description": "Cash payout per share",
+              "type": "string"
+            },
+            "record_date": {
+              "description": "The record_date for this corporate action",
+              "format": "date",
+              "minLength": 1,
+              "type": "string"
+            },
+            "special": {
+              "description": "Indicates if this is a special dividend. Serialized as the JSON strings `\"true\"` or `\"false\"`, not a JSON boolean.",
+              "enum": [
+                "true",
+                "false"
+              ],
+              "example": "false",
+              "type": "string"
+            },
+            "symbol": {
+              "description": "The symbol of the security involved with the activity",
+              "type": "string"
+            },
+            "new_qty": {
+              "description": "The total number of shares after the dividend",
+              "type": "string"
+            },
+            "paid_qty": {
+              "description": "The paid quantity",
+              "type": "string"
+            },
+            "long_term_rate": {
+              "description": "Long-term capital gains distribution rate per share, when applicable",
+              "type": "string"
+            },
+            "short_term_rate": {
+              "description": "Short-term capital gains distribution rate per share, when applicable",
+              "type": "string"
+            },
+            "new_cusip": {
+              "description": "CUSIP of the new security after the split",
+              "type": "string"
+            },
+            "new_isin": {
+              "description": "ISIN of the new security after the split",
+              "type": "string"
+            },
+            "new_rate": {
+              "description": "Ratio of new shares received",
+              "type": "string"
+            },
+            "old_cusip": {
+              "description": "CUSIP of the old security before the split",
+              "type": "string"
+            },
+            "old_isin": {
+              "description": "ISIN of the old security before the split",
+              "type": "string"
+            },
+            "old_rate": {
+              "description": "Ratio of old shares exchanged",
+              "type": "string"
+            },
+            "old_qty": {
+              "description": "The old quantity before the split",
+              "type": "string"
+            },
+            "due_bill_redemption_date": {
+              "description": "When due bills related to the split are redeemed",
+              "format": "date",
+              "minLength": 1,
+              "type": "string"
+            },
+            "new_symbol": {
+              "description": "Symbol of the new security after the split",
+              "type": "string"
+            },
+            "alternate_cusip": {
+              "description": "CUSIP for the alternate security after the split",
+              "type": "string"
+            },
+            "alternate_isin": {
+              "description": "ISIN for the alternate security after the split",
+              "type": "string"
+            },
+            "alternate_qty": {
+              "description": "Quantity of alternate shares received",
+              "type": "string"
+            },
+            "alternate_rate": {
+              "description": "Ratio of alternate shares received",
+              "type": "string"
+            },
+            "alternate_symbol": {
+              "description": "Symbol for the alternate security after the split",
+              "type": "string"
+            },
+            "effective_date": {
+              "description": "When the unit split becomes effective",
+              "format": "date",
+              "minLength": 1,
+              "type": "string"
+            },
+            "old_symbol": {
+              "description": "Symbol of the old security before the split",
+              "type": "string"
+            },
+            "new_price": {
+              "description": "Market price of new shares after the spinoff",
+              "type": "string"
+            },
+            "source_cusip": {
+              "description": "CUSIP of the parent security",
+              "type": "string"
+            },
+            "source_isin": {
+              "description": "ISIN of the parent security",
+              "type": "string"
+            },
+            "source_price": {
+              "description": "Market price of parent shares before the spinoff",
+              "type": "string"
+            },
+            "source_rate": {
+              "description": "Ratio of parent shares",
+              "type": "string"
+            },
+            "source_symbol": {
+              "description": "Symbol of the parent security",
+              "type": "string"
+            },
+            "source_qty": {
+              "description": "The source quantity",
+              "type": "string"
+            },
+            "acquiree_cusip": {
+              "description": "CUSIP of the acquiree",
+              "type": "string"
+            },
+            "acquiree_isin": {
+              "description": "ISIN of the acquiree",
+              "type": "string"
+            },
+            "acquiree_rate": {
+              "description": "Rate of the acquiree",
+              "type": "string"
+            },
+            "acquiree_symbol": {
+              "description": "Symbol of the acquiree",
+              "type": "string"
+            },
+            "acquirer_cusip": {
+              "description": "CUSIP of the acquirer",
+              "type": "string"
+            },
+            "acquirer_isin": {
+              "description": "ISIN of the acquirer",
+              "type": "string"
+            },
+            "acquirer_rate": {
+              "description": "Rate of the acquirer",
+              "type": "string"
+            },
+            "acquirer_symbol": {
+              "description": "Symbol of the acquirer",
+              "type": "string"
+            },
+            "acquiree_qty": {
+              "description": "Quantity of the acquiree",
+              "type": "string"
+            },
+            "acquirer_qty": {
+              "description": "Quantity of the acquirer",
+              "type": "string"
+            },
+            "cash_rate": {
+              "description": "The cash rate",
+              "type": "string"
+            },
+            "position_qty": {
+              "description": "The position quantity",
+              "type": "string"
+            },
+            "payment_date": {
+              "description": "The payment date",
+              "format": "date",
+              "minLength": 1,
+              "type": "string"
+            },
+            "qty": {
+              "description": "Quantity for the redemption",
+              "type": "string"
+            },
+            "accrued_interest_rate": {
+              "description": "Accrued interest rate (present for accrued-interest-on-call variants)",
+              "format": "decimal",
+              "type": "string"
+            },
+            "interest_type": {
+              "$ref": "#/components/schemas/FixedIncomeInterestType"
+            },
+            "order_id": {
+              "description": "The order that generated this accrued interest. Present for trade-accrued INT/FI.",
+              "example": "257bf308-a6b7-4777-8cf6-00dc441dc4d3",
+              "format": "uuid",
+              "type": "string"
+            },
+            "parent_id": {
+              "description": "The ref_id of the parent trade this interest is attached to. Present for trade-accrued INT/FI when a parent trade `ref_id` is available.",
+              "example": "46aecae1-4629-4bcf-b441-0d8c847a1787",
+              "format": "uuid",
+              "type": "string"
+            },
+            "price": {
+              "description": "Call price used for accrued-interest-on-call variants",
+              "format": "decimal",
+              "type": "string"
+            },
+            "removed_qty": {
+              "description": "Positive quantity removed from the source position",
+              "type": "string"
+            },
+            "expiration_date": {
+              "description": "The expiration date for the rights distribution",
+              "format": "date",
+              "type": "string"
+            },
+            "new_contract_symbol": {
+              "description": "The new contract symbol",
+              "type": "string"
+            },
+            "old_contract_symbol": {
+              "description": "The old contract symbol",
+              "type": "string"
+            },
+            "contract_symbol": {
+              "description": "The contract symbol of the security involved with the activity",
+              "type": "string"
+            },
+            "external_id": {
+              "description": "The ID that DTCC assigned to this transfer",
+              "type": "string"
+            },
+            "hold_date": {
+              "description": "Hold date when the transfers settle",
+              "format": "date",
+              "minLength": 1,
+              "type": "string"
+            },
+            "request_id": {
+              "description": "The ID for original ACATS request",
+              "format": "uuid",
+              "type": "string"
+            },
+            "contra": {
+              "description": "Contra for the transfer",
+              "type": "string"
+            },
+            "tax_country": {
+              "description": "Tax country used as the primary jurisdiction when determining withholding treatment for the dividend. Other factors may affect the final withholding rate.\nThe value is an [ISO 3166-1 alpha-3](https://www.iso.org/iso-3166-country-codes.html) country code.\n",
+              "example": "THA",
+              "type": "string"
+            },
+            "tax_rate": {
+              "description": "The tax withholding rate applied to the dividend, represented as a value between 0 and 1",
+              "example": "0.15",
+              "format": "decimal",
+              "type": "string"
+            },
+            "journal_id": {
+              "description": "The journal's ID",
+              "format": "uuid",
+              "type": "string"
+            },
+            "issuer": {
+              "description": "Issuer of the tokenized asset, on tokenization mint and redeem journals (`activity_subtype` `ITNJ`). Same value as `issuer` on the related tokenization request. Omitted for other journals and for journals booked before this field was added.",
+              "example": "xstocks",
+              "type": "string"
+            },
+            "bank_transaction_id": {
+              "description": "The bank transaction's ID",
+              "format": "uuid",
+              "type": "string"
+            },
+            "execution_id": {
+              "description": "Execution ID. Present only for activity subtype FOT, and only when the fee has one.",
+              "format": "uuid",
+              "type": "string"
+            },
+            "swap_rate": {
+              "description": "Exchange rate on the fee. Sent when the fee has a non-zero rate.",
+              "format": "decimal",
+              "type": "string"
+            },
+            "transfer_id": {
+              "description": "The transfer's ID",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        },
+        "TradingActivities": {
+          "required": [
+            "id",
+            "activity_type",
+            "order_id",
+            "cum_qty",
+            "leaves_qty"
+          ]
+        },
+        "NonTradeActivities": {
+          "required": [
+            "id",
+            "activity_type"
+          ]
+        },
+        "UpdateWatchlistRequest": {
+          "anyOf": null
+        }
+      }
+    }
+  }
+}
