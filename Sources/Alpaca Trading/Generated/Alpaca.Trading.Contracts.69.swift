@@ -12,9 +12,24 @@ extension Alpaca.Trading.Path.V2.Tokenization {
 
 extension Alpaca.Trading.Path.V2.Tokenization.Mint {
     public func create(
-        _ headers: AlpacaTradingContracts.API.V2.Tokenization.Mint.Request.CreateHeaders,
-        _ request: AlpacaTradingContracts.API.V2.Tokenization.Mint.Request.Create
+        issuer: AlpacaTradingContracts.API.V2.Tokenization.Mint.Request.Create.Issuer,
+        network: AlpacaTradingContracts.API.V2.Tokenization.Mint.Request.Create.Network,
+        qty: String,
+        underlyingSymbol: String,
+        walletAddress: String,
+        clientRequestId: String? = nil,
+        idempotencyKey: String? = nil
     ) async throws(Alpaca.Trading.Failure) -> Alpaca.Trading.TokenizationMintResponse {
-        try await self.contract.v2.tokenization.mint.create(headers, request)
+        try await self.contract.v2.tokenization.mint.create(
+            AlpacaTradingContracts.API.V2.Tokenization.Mint.Request.CreateHeaders(idempotencyKey: idempotencyKey),
+            AlpacaTradingContracts.API.V2.Tokenization.Mint.Request.Create(
+                issuer: issuer,
+                network: network,
+                qty: qty,
+                underlyingSymbol: underlyingSymbol,
+                walletAddress: walletAddress,
+                clientRequestId: clientRequestId
+            )
+        )
     }
 }

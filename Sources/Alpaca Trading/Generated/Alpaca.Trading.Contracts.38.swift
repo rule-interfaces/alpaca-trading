@@ -69,7 +69,7 @@ extension AlpacaTradingContracts.API.V3.Clock {
 }
 
 extension AlpacaTradingContracts.API.V3.Clock.Reply {
-    public struct GetHeaders: Hashable, Sendable, HTTP.Header.Record {
+    public struct GetHeaders: Hashable, HTTP.Header.Record {
         public var xRateLimitLimit: Int64?
         public var xRateLimitRemaining: Int64?
         public var xRateLimitReset: Int64?

@@ -1,0 +1,11 @@
+[
+  {
+    "url": "https://raw.githubusercontent.com/alpacahq/cli/main/api/specs/trading-api.json",
+    "file": "Tests/Fixtures/openapi.json"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/alpacahq/cli/main/LICENSE",
+    "file": "Tests/Fixtures/LICENSE",
+    "unchanged": true
+  }
+]

@@ -1,12 +1,14 @@
 # Notice
 
 `openapi.json` in this folder is Alpaca's description of its Trading API, copied from
-https://github.com/alpacahq/cli at commit `72ba33c33a83f2b45594f446f0783cb9d1cf10b6` (committed 3 December 2026),
-where it is `api/specs/trading-api.json`. It was copied on 28 December 2026; it was then still the newest version there.
-It is licensed under the Apache License 2.0, (c) 2026 Alpaca, the text of which is in `LICENSE`, unchanged from that
-commit. The repository has no NOTICE file.
+https://github.com/alpacahq/cli, where it is `api/specs/trading-api.json` on `main`.
+The weekly update (`.github/workflows/update.yml`) copies it again, from the addresses in `source.json`, so the history
+of each file says when its copy was made.
 
-The file was not changed: it is byte-identical to the one at that commit.
+It is licensed under the Apache License 2.0, (c) 2026 Alpaca, the text of which is in `LICENSE`, unchanged from `LICENSE`
+there; the update stops when that text changes. The repository has no NOTICE file.
+
+The file was not changed: it is byte-identical to the one there.
 
 `market-data-api.json`, which stands beside it there, was not taken: it states CC BY-SA.
 

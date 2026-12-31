@@ -12,5 +12,6 @@ extension Alpaca.Trading.Path.V2.CorporateActions {
 }
 
 extension Alpaca.Trading.Path.V2.CorporateActions.Announcement {
+    @available(*, deprecated, message: "The description marks this call as deprecated.")
     public func get() async throws(Alpaca.Trading.Failure) -> Alpaca.Trading.CorporateAnnouncement { try await self.contract.v2.corporateActions.announcements.get(id: self.id) }
 }

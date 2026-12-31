@@ -99,7 +99,7 @@ extension AlpacaTradingContracts.API.V2.Account.Portfolio.History {
 }
 
 extension AlpacaTradingContracts.API.V2.Account.Portfolio.History.Reply {
-    public struct GetHeaders: Hashable, Sendable, HTTP.Header.Record {
+    public struct GetHeaders: Hashable, HTTP.Header.Record {
         public var deprecatedParams: String?
 
         public init(deprecatedParams: String? = nil) {

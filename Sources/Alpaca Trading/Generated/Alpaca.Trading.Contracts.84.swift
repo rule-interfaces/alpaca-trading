@@ -15,11 +15,11 @@ extension Alpaca.Trading.Path.V2.WatchlistsByName {
         try await self.contract.v2.watchlistsByName.get(AlpacaTradingContracts.API.V2.WatchlistsByName.Request.GetQuery(name: name))
     }
 
-    public func add(
-        _ query: AlpacaTradingContracts.API.V2.WatchlistsByName.Request.AddQuery,
-        _ request: AlpacaTradingContracts.API.V2.WatchlistsByName.Request.Add
-    ) async throws(Alpaca.Trading.Failure) -> Alpaca.Trading.Watchlist {
-        try await self.contract.v2.watchlistsByName.add(query, request)
+    public func add(name: String, symbol: String? = nil) async throws(Alpaca.Trading.Failure) -> Alpaca.Trading.Watchlist {
+        try await self.contract.v2.watchlistsByName.add(
+            AlpacaTradingContracts.API.V2.WatchlistsByName.Request.AddQuery(name: name),
+            AlpacaTradingContracts.API.V2.WatchlistsByName.Request.Add(symbol: symbol)
+        )
     }
 
     public func update(

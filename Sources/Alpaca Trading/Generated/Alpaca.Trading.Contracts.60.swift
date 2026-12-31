@@ -11,6 +11,7 @@ extension Alpaca.Trading.Path.V2.CorporateActions {
 }
 
 extension Alpaca.Trading.Path.V2.CorporateActions.Announcements {
+    @available(*, deprecated, message: "The description marks this call as deprecated.")
     public func list(
         caTypes: Alpaca.Trading.Joined<AlpacaTradingContracts.API.V2.CorporateActions.Announcements.Request.ListQuery.CaTypes>,
         since: String,

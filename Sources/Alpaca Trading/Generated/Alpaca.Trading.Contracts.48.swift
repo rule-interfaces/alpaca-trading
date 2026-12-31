@@ -1,7 +1,7 @@
 public import Alpaca_Trading_Types
 public import Coder
 public import HTTP
-public import HTTP_Router_Stream
+public import HTTP_Router_Interface
 public import IETF_RFC_3339
 
 extension Alpaca.Trading.Path.V2beta1.Events {

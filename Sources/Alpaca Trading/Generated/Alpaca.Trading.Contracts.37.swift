@@ -76,7 +76,7 @@ extension AlpacaTradingContracts.API.V3.Calendar {
 }
 
 extension AlpacaTradingContracts.API.V3.Calendar.Reply {
-    public struct GetHeaders: Hashable, Sendable, HTTP.Header.Record {
+    public struct GetHeaders: Hashable, HTTP.Header.Record {
         public var xRateLimitLimit: Int64?
         public var xRateLimitRemaining: Int64?
         public var xRateLimitReset: Int64?
