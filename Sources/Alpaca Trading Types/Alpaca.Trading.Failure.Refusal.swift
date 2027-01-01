@@ -40,13 +40,13 @@ extension Alpaca.Trading.Failure.Refusal: Coding {
             buffer.content = nil
             return
         }
-        var text: [UInt8] = []
+        let text: [Byte]
         do throws(JSON.Error) {
-            try Alpaca.Trading.Failure.Explanation.coder.serialize(Alpaca.Trading.Failure.Explanation(code: code, message: reason), into: &text)
+            text = try Alpaca.Trading.Failure.Explanation.coder.serialize(Alpaca.Trading.Failure.Explanation(code: code, message: reason))
         } catch {
             throw .unprintable
         }
-        buffer.content = text.map(Byte.init(bitPattern:))
+        buffer.content = text
     }
 }
 
