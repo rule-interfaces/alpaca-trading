@@ -3,7 +3,7 @@ public import Alpaca_Trading_Types
 public import IETF_RFC_9110
 
 extension Alpaca.Trading {
-    @frozen public struct Secret: RawRepresentable, Hashable, Sendable {
+    @frozen public struct Secret: RawRepresentable, Hashable {
         public let rawValue: String
 
         public init(rawValue: String) {
