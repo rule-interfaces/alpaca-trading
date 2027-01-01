@@ -1,7 +1,6 @@
 public import Alpaca_Trading_Types
+public import Async_Sequence
 public import Coder
-public import HTTP
-public import HTTP_Router_Interface
 public import IETF_RFC_3339
 
 extension Alpaca.Trading.Path.V2beta1.Events {
@@ -20,7 +19,7 @@ extension Alpaca.Trading.Path.V2beta1.Events.Activities {
         until: Coder::Coder.Text<IETF.RFC.`3339`.DateTime>? = nil,
         sinceId: String? = nil,
         untilId: String? = nil
-    ) async throws(Alpaca.Trading.Failure) -> HTTP.Stream<Alpaca.Trading.ActivityEvent, Alpaca.Trading.Failure> {
+    ) async throws(Alpaca.Trading.Failure) -> Async.Sequence.Witness<Alpaca.Trading.ActivityEvent, Alpaca.Trading.Failure> {
         try await self.contract.v2beta1.events.activities.subscribe(
             AlpacaTradingContracts.API.V2beta1.Events.Activities.Request.SubscribeQuery(since: since, until: until, sinceId: sinceId, untilId: untilId)
         )

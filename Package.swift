@@ -22,6 +22,7 @@ let package = Package(
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/alpaca-publications", branch: "main"),
+        .package(url: "https://github.com/rule-codes/async-sequence", branch: "main"),
         .package(url: "https://github.com/rule-codes/interface", branch: "main"),
         .package(url: "https://github.com/rule-codes/http", branch: "main"),
         .package(url: "https://github.com/rule-codes/http-router", branch: "main", traits: ["Either", "Form", "Interface", "JSON", "Stream"]),
@@ -76,6 +77,7 @@ let package = Package(
             dependencies: [
                 .target(name: "Alpaca Trading Types"),
                 .product(name: "Alpaca", package: "alpaca-publications"),
+                .product(name: "Async Sequence", package: "async-sequence"),
                 .product(name: "Coder", package: "coder"),
                 .product(name: "Coder Macros", package: "coder"),
                 .product(name: "Decimal", package: "decimal"),

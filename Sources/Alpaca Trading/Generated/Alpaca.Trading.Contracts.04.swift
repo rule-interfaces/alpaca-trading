@@ -1,4 +1,5 @@
 public import Alpaca_Trading_Types
+public import Async_Sequence
 public import Coder
 public import Form
 import Form_IETF_RFC_3339
@@ -19,7 +20,7 @@ extension AlpacaTradingContracts.API.V2beta1.Events {
         public protocol Interface {
             func subscribe(
                 _ query: AlpacaTradingContracts.API.V2beta1.Events.Activities.Request.SubscribeQuery
-            ) async throws(Alpaca.Trading.Failure) -> HTTP.Stream<Alpaca.Trading.ActivityEvent, Alpaca.Trading.Failure>
+            ) async throws(Alpaca.Trading.Failure) -> Async.Sequence.Witness<Alpaca.Trading.ActivityEvent, Alpaca.Trading.Failure>
         }
     }
 }
